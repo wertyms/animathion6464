@@ -139,8 +139,8 @@
     if (!dragging) return;
     const dx = x - lastX;
     const dy = y - lastY;
-    userYaw += dx * 0.009;
-    velYaw = dx * 0.009;
+    userYaw -= dx * 0.009;
+    velYaw = -dx * 0.009;
     userPitch = Math.max(0.18, Math.min(1.45, userPitch + dy * 0.009));
     lastX = x;
     lastY = y;
@@ -235,25 +235,26 @@
     return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp];
   }
 
+  // Более яркая, сочная неоново-розовая палитра
   function pinkColor(shade, alpha = 1) {
     const s = clamp(shade, 0, 1);
     let r, g, b;
-    if (s < 0.45) {
-      const k = s / 0.45;
-      r = mix(70, 225, k); g = mix(8, 32, k); b = mix(38, 118, k);
-    } else if (s < 0.82) {
-      const k = (s - 0.45) / 0.37;
-      r = mix(225, 255, k); g = mix(32, 140, k); b = mix(118, 200, k);
+    if (s < 0.42) {
+      const k = s / 0.42;
+      r = mix(145, 255, k); g = mix(18, 58, k); b = mix(82, 168, k);
+    } else if (s < 0.78) {
+      const k = (s - 0.42) / 0.36;
+      r = 255; g = mix(58, 172, k); b = mix(168, 228, k);
     } else {
-      const k = (s - 0.82) / 0.18;
-      r = 255; g = mix(140, 245, k); b = mix(200, 252, k);
+      const k = (s - 0.78) / 0.22;
+      r = 255; g = mix(172, 252, k); b = mix(228, 255, k);
     }
     return `rgba(${r | 0},${g | 0},${b | 0},${alpha.toFixed(3)})`;
   }
 
   function coreColor(shade, alpha = 1) {
     const s = clamp(shade, 0, 1);
-    return `rgba(${mix(220, 255, s) | 0},${mix(150, 235, s) | 0},${mix(30, 120, s) | 0},${alpha.toFixed(3)})`;
+    return `rgba(255,${mix(185, 248, s) | 0},${mix(55, 160, s) | 0},${alpha.toFixed(3)})`;
   }
 
   function buildFlowerGrid(t) {
@@ -284,11 +285,11 @@
 
             const nView = rotateVec(n, yaw, pitch);
             const diffuse = Math.abs(dot(nView, LIGHT));
-            const edgeFactor = Math.max(Math.pow(Math.abs(v), 2.8), Math.pow(u, 3.8) * 0.9);
-            const fresnel = Math.pow(1 - Math.abs(nView[2]), 2.0) * 0.45;
-            const ao = mix(0.24, 1.0, Math.pow(u, 0.55)) * mix(0.84, 1.0, layer / (LAYERS.length - 1));
+            const edgeFactor = Math.max(Math.pow(Math.abs(v), 2.6), Math.pow(u, 3.4) * 0.95);
+            const fresnel = Math.pow(1 - Math.abs(nView[2]), 1.9) * 0.50;
+            const ao = mix(0.38, 1.0, Math.pow(u, 0.5)) * mix(0.88, 1.0, layer / (LAYERS.length - 1));
 
-            const shade = clamp((0.10 + 0.68 * diffuse + fresnel + edgeFactor * 0.36) * ao, 0.05, 1.0);
+            const shade = clamp((0.22 + 0.72 * diffuse + fresnel + edgeFactor * 0.42) * ao, 0.12, 1.0);
             const ch = WORD[(pr.col + pr.row * 3) % WORD.length];
 
             zbuf[idx] = pr.depth;
@@ -313,7 +314,7 @@
       zbuf[idx] = pr.depth;
       grid[idx] = {
         ch: WORD[(pr.col + pr.row * 3) % WORD.length],
-        shade: 0.65 + 0.35 * Math.sin(t * 3 + k),
+        shade: 0.7 + 0.3 * Math.sin(t * 3 + k),
         isCore: true,
         col: pr.col,
         row: pr.row
@@ -358,8 +359,8 @@
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = 0.65;
-    ctx.filter = "blur(6px)";
+    ctx.globalAlpha = 0.85;
+    ctx.filter = "blur(7px)";
     ctx.drawImage(glowCanvas, 0, 0, W, H);
     ctx.restore();
   }
